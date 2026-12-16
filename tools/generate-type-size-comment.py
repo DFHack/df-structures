@@ -1,5 +1,6 @@
 import argparse
 import json
+import sys
 
 import jinja2
 
@@ -13,7 +14,11 @@ args = parser.parse_args()
 rows = []
 for report_path in args.reports:
     with open(report_path) as f:
-        rows.extend(json.load(f))
+        report = json.load(f)
+    if not isinstance(report, list):
+        print(f"skipping non-list report file: {report_path}", file=sys.stderr)
+        continue
+    rows.extend(report)
 
 # special case: ignore if all of the changes identified are new types
 rows_with_old_size = [row for row in rows if row["old_size"] > 0]
