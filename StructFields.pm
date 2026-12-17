@@ -664,6 +664,22 @@ sub render_field_metadata($$\@\%) {
     } $full_name;
 }
 
+# Detect a numeric 'pool_id' member (directly or via anonymous compounds),
+# mirroring the df::pooled_object concept in DataDefs.h.
+sub struct_has_pool_id($);
+sub struct_has_pool_id($) {
+    my ($tag) = @_;
+    for my $field ($tag->findnodes('ld:field')) {
+        if (is_attr_true($field, 'ld:anon-compound')) {
+            return 1 if struct_has_pool_id($field);
+        } elsif (($field->getAttribute('name') or '') eq 'pool_id'
+                && ($field->getAttribute('ld:meta') or '') eq 'number') {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 sub emit_struct_fields($$;%) {
     my ($tag, $name, %flags) = @_;
 
@@ -747,6 +763,9 @@ sub emit_struct_fields($$;%) {
                 emit "_identity.adjust_vtable(this, _id);";
             }
             render_field_init($_) for @fields;
+            # Force pool_id to the not-pool-allocated sentinel so DFHack-created
+            # objects of pooled types always live on the ordinary heap.
+            emit "pool_id = -1;" if struct_has_pool_id($tag);
         };
         if (1) { #@simple_inits || @ctor_lines) {
             $want_ctor = 1;
