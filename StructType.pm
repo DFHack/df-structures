@@ -99,6 +99,26 @@ sub emit_find_instance(\%$) {
         push @{$rinfo->{statics}}, {'get_vector' => 'get_vector_ptr'};
         push @{$rinfo->{statics}}, 'find';
     }
+
+    my $instance_list = translate_lookup $tag->getAttribute('instance-list');
+    if ($instance_list) {
+        die "instance-list requires key-field in $typename\n" unless $keyfield;
+        die "instance-list and instance-vector cannot both be used in $typename\n" if $instance_vector;
+
+        emit "static $typename *find($keytype id);";
+
+        with_emit_static {
+            emit_block {
+                emit "auto list_ = $instance_list;";
+                emit "if (!list_) return NULL;";
+                emit "for (auto item_ : *list_)";
+                emit "  if (item_ && item_->$keyfield == id_) return item_;";
+                emit "return NULL;";
+            } "$typename *${typename}::find($keytype id_) ";
+        };
+
+        push @{$rinfo->{statics}}, 'find';
+    }
 }
 
 sub render_virtual_methods {

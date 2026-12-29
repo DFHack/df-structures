@@ -161,6 +161,7 @@ Structures without virtual methods are defined as follows::
                 [is-union='true/false']
                 [inherits-from='struct_type']
                 [instance-vector='expr']
+                [instance-list='expr']
                 [key-field='identifier']>
         ...
         fields
@@ -173,6 +174,13 @@ Code generation uses it to produce a ``find`` static method.
 If *key-field* is specified, this method uses binary search
 by the referred field; otherwise it just indexes the vector
 with its integer argument.
+
+The *instance-list* attribute is the equivalent for structures
+that are kept in a global linked list, e.g.
+``instance-list='$global.world.jobs.list'``. It requires *key-field*
+and cannot be combined with *instance-vector*.
+The ``find`` method checks the list items one by one, so its cost
+grows with the length of the list.
 
 
 Common field properties
@@ -274,7 +282,7 @@ Primitives support the following attributes:
 ``ref-target='type'``
 
     Specifies a hyperlink to an instance of *type*, identified by the value of the field.
-    The instance is retrieved via *instance-vector* and *key-field*, or
+    The instance is retrieved via *instance-vector* or *instance-list* and *key-field*, or
     a ``<code-helper name='find-instance'>`` in the target type definition.
 
 ``aux-value='expr'``
@@ -585,7 +593,7 @@ In the context of these XML definitions, class denotes types with virtual method
         </virtual-methods>
     </class-type>
 
-Classes are generally the same as ``<struct-type>``, including support for *instance-vector*.
+Classes are generally the same as ``<struct-type>``, including support for *instance-vector* and *instance-list*.
 Unlike ``<struct-type>`` however, they don't allow ``is-union='true'``.
 
 There may only be one table of virtual methods per class-type. In subclasses it
@@ -1016,7 +1024,7 @@ There are two features that can only be implemented via explicit
 
 * ``<code-helper name='find-instance'> ... </code-helper>``
 
-  If the ``instance-vector`` and ``key-field`` attributes are not descriptive
+  If the ``instance-vector`` or ``instance-list`` and ``key-field`` attributes are not descriptive
   enough to specify how to find an instance of the object by id, you can explicitly
   define this helper to be used by ``ref-target`` links elsewhere.
 
