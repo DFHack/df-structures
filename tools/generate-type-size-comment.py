@@ -20,18 +20,18 @@ for report_path in args.reports:
         continue
     rows.extend(report)
 
-# special case: ignore if all of the changes identified are new types
-rows_with_old_size = [row for row in rows if row["old_size"] > 0]
-if not rows_with_old_size:
-    rows = []
-
 rows.sort(key=lambda row: (row["type"], row["platform"]))
+
+# compare-sizes.py reports a size of 0 for a type that does not exist
+resized = [row for row in rows if row["old_size"] and row["new_size"]]
+added = sorted({row["type"] for row in rows if not row["old_size"]})
+removed = sorted({row["type"] for row in rows if not row["new_size"]})
 
 with open(args.template) as f:
     template = jinja2.Template(f.read())
 
 with open(args.output, "w") as f:
-    f.write(template.render(rows=rows))
+    f.write(template.render(resized=resized, added=added, removed=removed))
 
 if args.github_actions:
     print("%s" % len(rows))
