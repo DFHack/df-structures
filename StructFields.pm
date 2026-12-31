@@ -376,6 +376,15 @@ sub get_struct_field_type($;%) {
         }
     }
 
+    if ($subtype && $subtype eq 'bitfield' && $tag->getAttribute('base-type')) {
+        my $def_base = get_primitive_base($type_def);
+        my $base = get_primitive_base($tag);
+
+        # A different sign (uint8_t and int8_t) is fine, the layout is the same.
+        $base =~ s/^u(nsigned )?//r eq $def_base =~ s/^u(nsigned )?//r
+            or die "Bitfield ".$tag->getAttribute('type-name')." has base type $def_base, but the field says $base\n";
+    }
+
     return ($prefix,$suffix) if wantarray;
     if ($suffix) {
         $prefix = emit_typedef($prefix, $suffix);
