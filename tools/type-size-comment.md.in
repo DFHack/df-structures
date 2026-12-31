@@ -1,13 +1,33 @@
-{%- if rows %}
-The sizes of the following types have changed in this pull request. Please verify that this is intentional. Note that renamed types are not currently detected and will also be listed here.
+{%- if resized %}
+The sizes of the following types have changed in this pull request. Please verify that this is intentional.
 
 | Type | Platform | Previous size | New size (this PR) | Change |
 |------|----------|---------------|--------------------|--------|
-{%- for row in rows %}
+{%- for row in resized %}
 | `{{ row.type }}` | {{ row.platform }} | {{ row.old_size }} | {{ row.new_size }} | {{ "%+d" % (row.new_size - row.old_size) }} |
 {%- endfor %}
 {%- else %}
-No types appear to have changed sizes in this pull request. (This comment is left behind if previous size changes were identified.)
+No existing types appear to have changed sizes in this pull request.
+{%- if not added and not removed %} (This comment is left behind if previous changes were identified.)
+{%- endif %}
+{%- endif %}
+{%- if added %}
+
+The following types have been added:
+{% for type in added %}
+- `{{ type }}`
+{%- endfor %}
+{%- endif %}
+{%- if removed %}
+
+The following types have been removed:
+{% for type in removed %}
+- `{{ type }}`
+{%- endfor %}
+{%- endif %}
+{%- if added and removed %}
+
+Note that renamed types are not currently detected and will be listed as both added and removed.
 {%- endif %}
 
 _This is an automated comment. Please leave a reply if you think that the above information is incorrect._
