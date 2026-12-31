@@ -358,7 +358,12 @@ Ad-hoc bitfields are defined as follows::
         ...
     </bitfield>
 
-In order to reference a global type, use ``<compound>``.
+Global bitfield types are referenced as follows::
+
+    <bitfield name='id' type-name='bitfield_type' [base-type='uint32_t']/>
+
+Unlike with enums, *base-type* cannot change the size of the field. If its size
+differs from that of the global type, code generation fails.
 
 
 Container fields
